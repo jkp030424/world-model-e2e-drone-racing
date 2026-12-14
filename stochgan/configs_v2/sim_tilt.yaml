@@ -1,0 +1,32 @@
+# Simulator camera mounting, drawn uniformly once per episode (SkyDreamer
+# Table III). pitch is degrees UP from the body x axis; roll and yaw are the
+# mounting slop around it.
+#
+# This is the airframe's camera angle, not a lens property, which is why it
+# lives here and not in camera_v1.yaml -- make_camera_v1.py regenerates that
+# file from the calibration and would overwrite anything added to it.
+#
+# Add a preset and re-run with `--tilt-preset <name>` to get a new dataset.
+#
+# v2 copy: the airframe tilt was confirmed at 30 deg, so t30 is the default
+# here. configs/sim_tilt.yaml is left alone -- v1 was trained on t40 and its
+# reproduction command has to keep working.
+
+default: t30
+
+presets:
+  t50:
+    pitch_deg: [45.0, 55.0]
+    roll_deg: [-5.0, 5.0]
+    yaw_deg: [-5.0, 5.0]
+    note: handoff default; what ep_c_e in the flight-states npz was drawn from
+  t40:
+    pitch_deg: [35.0, 45.0]
+    roll_deg: [-5.0, 5.0]
+    yaw_deg: [-5.0, 5.0]
+    note: candidate airframe tilt, not yet confirmed
+  t30:
+    pitch_deg: [25.0, 35.0]
+    roll_deg: [-5.0, 5.0]
+    yaw_deg: [-5.0, 5.0]
+    note: confirmed airframe tilt (30 deg nominal); what v2 is trained on

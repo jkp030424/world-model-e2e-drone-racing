@@ -1,0 +1,41 @@
+# v0 camera config: no calibration yet.
+#
+# Everything the 1640x1232 -> 64x64 reprojection needs lives here. When the
+# real calibration lands, copy this file to camera_v1.yaml, fill in `distortion`
+# and the measured focal lengths, and re-run build_real.py --camera that file.
+
+real:
+  width: 1640
+  height: 1232
+
+  # v0 assumption: horizontal FOV 114.6 deg, square pixels, principal point at
+  # the image centre. fy then follows from the 4:3 sensor, giving vfov ~99 deg.
+  # Set fx/fy directly (px) once calibrated; they win over hfov_deg.
+  hfov_deg: 114.6
+  fx: null
+  fy: null          # null -> fy = fx (square pixels)
+  cx: null          # null -> width / 2
+  cy: null          # null -> height / 2
+
+  # none | radtan | fisheye.  v0 is undistorted-by-assumption.
+  distortion:
+    model: none
+    coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]   # radtan k1 k2 p1 p2 k3 | fisheye k1..k4
+
+# The nominal pinhole the policy is trained on (skydreamer_render.render).
+nominal:
+  size: 64
+  focal_ratio: 0.390625   # 25 / 64 -> fx = fy = 25 at 64x64
+  cx_ratio: 0.5
+  cy_ratio: 0.5
+
+# Letterbox. The real 64x64 must blank exactly the rows the simulator blanks,
+# so the GAN never sees the border as a domain cue. fov_deg feeds
+# render.fov_valid; blank_rows overrides it if set.
+letterbox:
+  fov_deg: [114.6, 92.15]
+  blank_rows: null        # null -> derived from fov_deg (= 6 at 64x64)
+
+sampling:
+  supersample: 8          # remap at 64*S then box-average down (anti-aliasing)
+  threshold: 0.5          # binarise after reprojection

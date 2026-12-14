@@ -1,0 +1,44 @@
+_derived_from:
+  calibration: configs/csi_1640x1232.yaml
+  script: scripts/make_camera_v1.py
+  margin_deg: 1.0
+  real_fov_deg:
+  - 63.9781
+  - 49.8593
+  real_half_angles_deg:
+    left: 31.9891
+    right: 31.9983
+    up: 25.4675
+    down: 24.9296
+real:
+  width: 1640
+  height: 1232
+  hfov_deg: null
+  fx: 1279.5011135832096
+  fy: 1279.2412108134035
+  cx: 816.8495709594498
+  cy: 623.4288993262336
+  distortion:
+    model: radtan
+    coeffs:
+    - 0.14041638408292725
+    - -0.14979056200658147
+    - -0.00028740349462568355
+    - 0.0016736185986815184
+    - -0.11348805841143571
+nominal:
+  size: 64
+  focal_ratio: 0.8162753700902583
+  cx_ratio: 0.5
+  cy_ratio: 0.5
+  fov_deg:
+  - 62.9781
+  - 48.8593
+letterbox:
+  fov_deg:
+  - 62.9781
+  - 48.8593
+  blank_rows: 8
+sampling:
+  supersample: 8
+  threshold: 0.5
