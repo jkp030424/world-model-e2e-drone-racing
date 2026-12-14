@@ -2,6 +2,9 @@
 
 **월드 모델 기반 종단 간 자율 드론 레이싱**: 인하대학교 인공지능공학과 종합설계 프로젝트(2026 2학기)
 
+<p align="center"><img src="docs/figures/team/sim_3laps.gif" width="640" alt="최종 정책의 시뮬레이션 3랩 비행"></p>
+<p align="center"><sub>최종 월드 모델 정책의 시뮬레이션 3랩 비행 (그림: 서보성)</sub></p>
+
 카메라로 게이트를 인식하고, 월드 모델(DreamerV3) 정책이 비행 명령을 내리는 자율 드론 레이싱 시스템입니다. 자작 기체의 Jetson Orin Nano에서 모든 연산을 온보드로 수행하는 것을 목표로 했습니다. 이 레포에는 프로젝트 전체 개요와 함께, 제가 맡은 **게이트 인식(GateNet)**, **sim-to-real 마스크 변환(StochGAN)**, **카메라·온보드 설정**의 코드와 기록을 정리했습니다.
 
 > 팀: 서보성 · 김성호 · 전강표 | 지도교수: 김재홍 (NAIS Lab)
@@ -20,18 +23,10 @@
 
 정책은 **CTBA**(collective thrust, roll/pitch 각도, yaw 각속도)를 출력하고, 상용 Betaflight FC의 Angle 모드가 자세 추정·안정화·모터 분배를 맡는 **계층형 구조**입니다.
 
-```
-카메라 (IMX219, 1640×1232 @ 30 fps)
-   │  320×240 축소 · 왜곡 보정
-   ▼
-GateNet (U-Net)  ──────────────►  게이트 마스크 64×64
-                                      │  + IMU, FC 자세, 다음 게이트 정보
-                                      ▼
-                      월드 모델 정책 (Informed DreamerV3, 100 Hz)
-                                      │  CTBA
-                                      ▼
-                      Betaflight Angle 모드 (FC, 4 kHz)  →  모터
-```
+![학습과 배포 구조](docs/figures/team/framework.jpg)
+<sub>왼쪽: CTBA 시뮬레이터에서의 학습 · 오른쪽: 온보드 실시간 배포 (그림: 서보성)</sub>
+
+온보드 경로는 카메라(IMX219, 1640×1232 @ 30 fps) → 320×240 축소·왜곡 보정 → GateNet → 64×64 게이트 마스크 → 월드 모델 정책(100 Hz) → CTBA → Betaflight FC(4 kHz) → 모터입니다.
 
 학습은 FC 응답을 식별한 CTBA 시뮬레이터에서 진행했습니다. 시뮬레이터가 그리는 깨끗한 마스크와 실제 GateNet 마스크 사이의 차이는 StochGAN으로 메웠습니다.
 
@@ -45,6 +40,19 @@ GateNet (U-Net)  ──────────────►  게이트 마스
 
 자작 기체(0.95 kg)와 8 × 11 m 실내 split-S 트랙, 온보드 파이프라인(카메라 → GateNet → 정책 → FC)까지 구축했고, 실기체 closed-loop 비행은 진행 중입니다.
 
+![기체와 트랙](docs/figures/team/setup.jpg)
+<sub>(a) 자작 기체 (b) 실내 트랙, G2·G3 위아래 더블 게이트로 split-S 구성 (c) 시뮬레이터 속 게이트 배치 (그림: 서보성)</sub>
+
+### 두 트랙으로 진행
+
+| | Track A | Track B |
+|---|---|---|
+| 접근 | 월드 모델 종단 간 (마스크 → 정책) | 모듈형 (마스크 → 게이트 좌표 → RL 정책) |
+| 역할 | 성능 잠재력, 논문의 주축 | 실기체 검증용 안전망, 파이프라인 선구축 |
+| 담당 | 서보성 | 전강표 |
+
+두 트랙은 GateNet, 게이트 규격, 기체를 공유합니다. 기체 제작과 ROS 2 비행 파이프라인(위치 추정, PX4 연동)은 김성호가 맡았고, Track B 정책도 이 파이프라인에 연결해 시뮬레이션에서 검증했습니다.
+
 ### 팀 레포와 역할
 
 | 레포 | 내용 | 담당 |
@@ -54,7 +62,16 @@ GateNet (U-Net)  ──────────────►  게이트 마스
 | **이 레포** | GateNet, StochGAN, 카메라·온보드 설정 | 전강표 |
 | [jkp030424/modular-drone-racing](https://github.com/jkp030424/modular-drone-racing) | Track B: 모듈형 접근 (게이트 좌표 기반 RL 정책) | 전강표 |
 
-월드 모델 보상함수 수정·실패 로그 분석과 GateNet 지연 측정은 서보성과 함께 진행했습니다.
+### 내 기여 (전강표)
+
+| 시기 | 한 일 | 결과물 |
+|---|---|---|
+| 9~10월 | **Track B 상태 기반 RL** — gym-pybullet 환경, CTBR 액션 레이어, MonoRace 보상 설계, 커리큘럼 5단계, 실패 진단 5회 | [modular-drone-racing](https://github.com/jkp030424/modular-drone-racing) |
+| 10~11월 | **실제 기체 스펙(250급) RotorPy 정책** — A2RL 트랙 split-S 해결, 실내 경기장 정책 완주율 98.4% | 성호 레포 `adr_control/policies/`의 ONNX 정책 5종 |
+| 11월 | **게이트 인식** — 게이트 제작 요구사항, 촬영, 라벨링 파이프라인, GateNet 학습·320×240 재학습, Jetson ROS 2 노드 | 이 레포 [`gatenet/`](gatenet/) |
+| 11월 | **카메라·온보드** — 화각 오류 발견·정정, 카메라 틸트 분석, Jetson Orin Nano 세팅 | 팀 공통 설정 |
+| 11월 말 | **sim-to-real** — StochGAN v0~v4 | 이 레포 [`stochgan/`](stochgan/) |
+| 공동 | 월드 모델 보상함수 수정·실패 로그 분석, GateNet 지연 측정 (서보성과), KROS 2027 논문 related work·2.3절, GPU 확보 | 보성 레포, 논문 |
 
 ---
 
