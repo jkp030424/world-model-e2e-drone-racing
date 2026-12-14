@@ -80,16 +80,24 @@ GateNet (U-Net)  ──────────────►  게이트 마스
 | 더블 게이트 / 근접 / 블러 IoU | 0.921 / 0.955 / 0.935 |
 | Jetson Orin Nano 추론 | **3.2 ms** (서보성과 공동 측정) |
 
+![GateNet 장면별 결과](docs/figures/gatenet_predictions.jpg)
+
+valid 셋의 장면별 예시입니다 (원본 · GateNet 출력 · 겹친 결과). 오른쪽 IoU는 1차 학습 모델(384×288 입력)로 잰 해당 프레임 하나의 값입니다.
+
 ### 온보드 (ROS 2)
 `gatenet/ros/`는 Jetson(JetPack 6.2, ROS 2 Humble)에서 카메라 → GateNet → 64×64 마스크를 `/gatenet/mask` 토픽으로 내보내는 노드입니다. TensorRT FP16을 쓰고, 엔진이 없으면 ONNX Runtime으로 넘어갑니다.
 
-자세한 기록: [`gatenet/docs/RETRAIN_320.md`](gatenet/docs/RETRAIN_320.md), [`gatenet/docs/LABELING.md`](gatenet/docs/LABELING.md)
+실행 방법: [`gatenet/README.md`](gatenet/README.md) · 자세한 기록: [`gatenet/docs/RETRAIN_320.md`](gatenet/docs/RETRAIN_320.md), [`gatenet/docs/LABELING.md`](gatenet/docs/LABELING.md)
 
 ---
 
 ## 2. StochGAN: sim-to-real 마스크 변환
 
 시뮬레이터가 그린 깨끗한 게이트 마스크를 실제 GateNet 출력처럼 바꿔 주는 CycleGAN 계열 생성기입니다(SkyDreamer Appendix B). 실제 GateNet 마스크에는 끊긴 테두리, 얇아진 프레임, 잡음 덩어리가 섞여 있는데, 이를 학습 데이터에 반영하려는 목적입니다.
+
+![StochGAN ep50 결과](docs/figures/stochgan_ep50_grid.png)
+
+위: 시뮬 마스크 · 가운데: Generator(ep50) 출력 · 아래: 실제 GateNet 출력
 
 | 버전 | 내용 | 결과 |
 |---|---|---|
@@ -110,7 +118,7 @@ GateNet (U-Net)  ──────────────►  게이트 마스
 - **한계:** 게이트 대비가 높으면 GateNet 오차가 작아서 GAN 효과도 작습니다. SkyDreamer 논문의 관찰과 같은 결과입니다.
 - 시뮬 마스크 생성에는 서보성의 렌더러를 사용했고, 이 레포에는 포함하지 않았습니다.
 
-자세한 기록: [`stochgan/docs/`](stochgan/docs/)
+실행 방법: [`stochgan/README.md`](stochgan/README.md) · 자세한 기록: [`stochgan/docs/`](stochgan/docs/)
 
 ---
 
@@ -123,11 +131,42 @@ GateNet (U-Net)  ──────────────►  게이트 마스
 
 ---
 
+## 빠른 시작
+
+```bash
+git clone https://github.com/jkp030424/world-model-e2e-drone-racing.git
+cd world-model-e2e-drone-racing
+
+# GateNet
+pip install -r gatenet/requirements.txt
+python gatenet/scripts/train_320.py --help
+
+# StochGAN
+pip install -r stochgan/requirements.txt
+python stochgan/v4/scripts/train_v4.py --help
+```
+
+전체 실행 순서는 [`gatenet/README.md`](gatenet/README.md), [`stochgan/README.md`](stochgan/README.md)에 있습니다.
+
+## 학습된 가중치
+
+[Releases v1.0](https://github.com/jkp030424/world-model-e2e-drone-racing/releases/tag/v1.0)
+
+| 파일 | 내용 |
+|---|---|
+| `gatenet_u320_ep47.zip` | GateNet PyTorch 체크포인트 (채택 모델, ep 47) + 학습 설정 |
+| `stochgan_v4_G_pytorch.zip` | StochGAN Generator `G_ep50/100/150.pt` |
+| `stochgan_v4_flax_handoff.zip` | StochGAN JAX/Flax 변환 가중치 + numpy 참조 forward + 테스트 벡터 |
+
+GateNet ONNX(Jetson 배포용)는 레포 안 [`gatenet/ros/gatenet_ros/configs/`](gatenet/ros/gatenet_ros/configs/)에 있습니다.
+
 ## 레포 구조
 
 ```
 .
+├── docs/figures/    README 그림
 ├── gatenet/
+│   ├── README.md    설치 · 데이터 구조 · 실행 순서
 │   ├── gnet/        라이브러리 (데이터셋, 손실, 후처리, 카메라 모델)
 │   ├── models/      U-Net
 │   ├── scripts/     학습 · 평가 · ONNX 내보내기 · 라벨 검수
@@ -136,13 +175,14 @@ GateNet (U-Net)  ──────────────►  게이트 마스
 │   ├── config*/     게이트 맵, 카메라 캘리브레이션
 │   └── docs/        라벨링·재학습 기록
 └── stochgan/
+    ├── README.md    설치 · 데이터 구조 · 실행 순서
     ├── stochgan/    모델, 재투영, 샘플링
     ├── scripts*/    v0 ~ v3 학습 · 평가
     ├── v4/          최종 버전 (논문 설정)
     └── docs/        버전별 학습 기록
 ```
 
-데이터셋, 체크포인트(`.pt`), 학습 로그는 용량 문제로 포함하지 않았습니다.
+데이터셋과 학습 로그는 용량 문제로 포함하지 않았고, 체크포인트는 Releases에 있습니다.
 
 ## 참고
 

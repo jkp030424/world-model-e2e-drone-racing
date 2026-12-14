@@ -1,0 +1,7 @@
+# GateNet 학습·평가 (맥 M1 MPS / CUDA / CPU)
+torch>=2.1
+numpy
+opencv-python
+pyyaml
+onnx
+onnxruntime

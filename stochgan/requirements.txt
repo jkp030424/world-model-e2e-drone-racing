@@ -1,0 +1,7 @@
+# StochGAN 학습·평가
+torch>=2.1
+numpy
+opencv-python
+pyyaml
+# 선택: Flax 이식 확인(export_v4.py 의 jax.lax 대조)
+# jax
