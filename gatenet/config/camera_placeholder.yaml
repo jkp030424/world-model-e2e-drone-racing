@@ -1,0 +1,84 @@
+# ===========================================================================
+# PLACEHOLDER CAMERA CALIBRATION -- NOT A REAL CALIBRATION
+# ===========================================================================
+# Every number under `intrinsics:` below was COMPUTED FROM THE NOMINAL FOV,
+# not measured. Replace this whole file with the checkerboard calibration
+# result before trusting any metric output (PnP distances, pose errors).
+#
+# To replace: run the checkerboard calibration, write the result as
+# `config/camera.yaml` with the same keys, and pass `--camera config/camera.yaml`
+# to every script. The `mount:` block is deliberately kept SEPARATE from
+# `intrinsics:` because the lens calibration and the airframe mounting angle
+# are measured by different procedures and change independently.
+# ---------------------------------------------------------------------------
+
+name: placeholder_from_fov
+calibrated: false          # set true only for a real checkerboard result
+
+image:
+  width: 720
+  height: 480
+
+# --- Projection model -------------------------------------------------------
+# OpenCV `cv2.fisheye` (Kannala-Brandt / equidistant) model:
+#   a = X/Z, b = Y/Z, r = hypot(a, b), theta = atan(r)
+#   theta_d = theta * (1 + k1*theta^2 + k2*theta^4 + k3*theta^6 + k4*theta^8)
+#   u = fx * theta_d * a/r + cx
+#   v = fy * theta_d * b/r + cy
+# With all k = 0 this is the pure equidistant projection r_px = f * theta.
+model: fisheye_equidistant   # == cv2.fisheye with k1..k4
+
+nominal_fov_deg:
+  horizontal: 114.6
+  vertical: 92.15
+
+intrinsics:
+  # Derived as fx = (W/2) / theta_x_max, fy = (H/2) / theta_y_max
+  # with theta_x_max = 114.6/2 deg = 1.00007 rad, theta_y_max = 92.15/2 deg = 0.80416 rad.
+  # This reproduces BOTH stated FOV extents exactly under the equidistant model.
+  fx: 359.97348
+  fy: 298.44790
+  cx: 360.0      # assumed exactly centred
+  cy: 240.0      # assumed exactly centred
+  # Pure equidistant: no higher-order distortion assumed.
+  k1: 0.0
+  k2: 0.0
+  k3: 0.0
+  k4: 0.0
+
+# --- Mounting (measured separately from the lens calibration) ---------------
+# Conventions:
+#   body frame  : X forward, Y left,  Z up      (FLU)
+#   camera frame: X right,   Y down,  Z forward (OpenCV optical)
+# pitch_up_deg rotates the optical axis upward from the body X axis.
+mount:
+  pitch_up_deg: 40.0
+  roll_deg: 0.0
+  yaw_deg: 0.0
+  # Camera optical centre w.r.t. the airframe centre of mass, in body frame.
+  translation_body_m: [0.10, 0.0, 0.0]   # 10 cm forward
+
+# --- Why these numbers are only placeholders --------------------------------
+assumptions:
+  - "fx and fy were back-computed from the nominal FOV. No image was used."
+  - >-
+    fx != fy here (360.0 vs 298.4). A physical fisheye lens with square pixels
+    has fx ~= fy; the split value exists only because the two quoted FOV figures
+    cannot both be satisfied by a single equidistant focal length. Expect the
+    real calibration to return fx ~= fy and therefore a different vertical FOV.
+  - >-
+    CONSISTENCY CHECK: under a RECTILINEAR (pinhole) model the same two FOV
+    figures give fx = 231.12 and fy = 231.16 -- they agree to 0.02%. That is
+    almost certainly not a coincidence: the quoted 114.6 x 92.15 deg is a
+    pinhole-equivalent FOV from a datasheet, not a fisheye FOV. If the lens is
+    genuinely fisheye, the true FOV is wider than quoted; if the datasheet is
+    right, the lens may be only mildly distorted and a plain pinhole+radial
+    model could fit better than the fisheye one. RESOLVE THIS WITH THE
+    CHECKERBOARD CALIBRATION -- it changes the projection model choice.
+  - "cx, cy assumed at the exact image centre; real principal points are offset by a few px."
+  - "k1..k4 = 0, i.e. an ideal equidistant lens. Real lenses need non-zero k."
+  - "The 40 deg upward mount and 10 cm forward offset are design intent, not measured."
+  - >-
+    Max representable incidence angle at the image corner under these
+    intrinsics is 1.283 rad (73.5 deg), so every visible scene point has
+    positive Z in the camera frame.

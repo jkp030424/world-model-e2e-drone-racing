@@ -1,0 +1,62 @@
+[
+ {
+  "file": "addv_blur_004188",
+  "clip": "blur",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9341749323715058
+ },
+ {
+  "file": "blur_003948",
+  "clip": "blur",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9136363636363637
+ },
+ {
+  "file": "addv_g14_008544",
+  "clip": "g14",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9704433497536946
+ },
+ {
+  "file": "g14_008081",
+  "clip": "g14",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9720496894409938
+ },
+ {
+  "file": "g23_009001",
+  "clip": "g23",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9469964664310954
+ },
+ {
+  "file": "g23_009186",
+  "clip": "g23",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9426229508196722
+ },
+ {
+  "file": "addv_track_023592",
+  "clip": "track",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9533678756476683
+ },
+ {
+  "file": "addv_track_020204",
+  "clip": "track",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9125
+ },
+ {
+  "file": "addv_track_022712",
+  "clip": "track",
+  "gate": true,
+  "iou64_expected_vs_gt": 0.9637526652452025
+ },
+ {
+  "file": "bg_002140",
+  "clip": "bg",
+  "gate": false,
+  "iou64_expected_vs_gt": 1.0
+ }
+]

@@ -1,0 +1,12 @@
+{
+  "h_lo_max": 10,
+  "h_hi_min": 170,
+  "s_min": 150,
+  "v_min": 60,
+  "s_max": 255,
+  "v_max": 255,
+  "close_kernel": 5,
+  "open_kernel": 3,
+  "min_area_px": 1500,
+  "min_hole_area_px": 500
+}

@@ -1,0 +1,29 @@
+# gatenet_node 파라미터 — 이 파일 하나로 전부 바꿉니다.
+# 상대 경로는 설치된 share/gatenet_ros/configs/ 기준, ~ 는 홈으로 풀립니다.
+gatenet_node:
+  ros__parameters:
+    # ---- 입력 ------------------------------------------------------------
+    input_mode: gst                 # gst: 노드가 CSI 카메라를 직접 염 (지연 최소)
+                                    # topic: image_topic 의 sensor_msgs/Image 구독
+    image_topic: /camera/image_raw  # topic 모드만. 1640x1232 또는 320x240, bgr8/rgb8/bgra8/rgba8/mono8
+    sensor_id: 0                    # gst 모드: nvarguscamerasrc sensor-id
+    fps: 30                         # gst 모드: 1640x1232 센서 모드 프레임레이트
+    exposure_ms: 4.0                # gst 모드: 수동 노출(ms). 0 이하면 자동 노출
+    gain: 1.0                       # gst 모드: 수동 노출일 때 고정 아날로그 게인(1-16). 어두우면 올리기
+    nvvidconv_interp: 1             # gst 모드: nvvidconv interpolation-method (1 bilinear). 0(nearest) 금지
+                                    #           -1 이면 플러그인 기본값
+
+    # ---- 모델 / 카메라 -----------------------------------------------------
+    engine_file: gatenet_240x320_fp16.plan   # TensorRT 엔진. 없거나 못 쓰면 ONNX 로 자동 전환
+    onnx_file: gatenet_240x320.onnx
+    remap_file: remap_320x240.npz            # 왜곡 보정 맵. 시작할 때 아래 두 yaml 과 일치 검사
+    gatenet_K_file: gatenet_K.yaml           # 목표 K (fx 260.076 fy 259.704 cx 159.5 cy 119.5)
+    calib_file: calib_1640x1232_v2.yaml      # gatenet_K.yaml 의 calibration_file 과 같아야 함
+
+    # ---- 출력 ------------------------------------------------------------
+    frame_id: gatenet_camera
+    publish_mask_full: false        # true: /gatenet/mask_full (240x320) 도 발행
+
+    # ---- 녹화 ------------------------------------------------------------
+    record: false                   # true: 320x240 원본 프레임 + 64x64 마스크 + 타임스탬프 저장
+    record_dir: ~/gatenet_records   # 실행마다 하위 폴더 YYYYmmdd_HHMMSS

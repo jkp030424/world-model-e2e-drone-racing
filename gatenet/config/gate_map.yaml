@@ -1,0 +1,16 @@
+# GateNet gate map
+#
+# World frame: X = right, Y = forward (room length), Z = up. Units: metres.
+# Room spans X in [origin_x, origin_x + width], Y in [origin_y, origin_y + length],
+# Z in [0, height].
+#
+# gate.yaw_deg = direction of the pass-through normal, measured from +X,
+# counter-clockwise (so 90 deg = +Y, 270 deg = -Y).
+# Gate 2 sits directly above gate 3 and faces the opposite way.
+room: {origin_x: -4.0, origin_y: -4.0, width: 8.0, length: 11.0, height: 3.5}
+gate: {outer_size: 1.5, inner_size: 1.2}
+gates:
+  - {id: 1, x: -2.0, y: -1.0, z: 0.75, yaw_deg: 90}
+  - {id: 2, x: 0.0, y: 4.0, z: 2.25, yaw_deg: 90}
+  - {id: 3, x: 0.0, y: 4.0, z: 0.75, yaw_deg: 270}
+  - {id: 4, x: 2.0, y: -1.0, z: 0.75, yaw_deg: 270}
