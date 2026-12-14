@@ -1,0 +1,18 @@
+# 데이터·학습 산출물 (용량이 커서 추적하지 않음)
+data/
+runs/
+runs_*/
+out/
+*.zip
+*.pt
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# macOS / 도구
+.DS_Store
+.claude/
